@@ -1,118 +1,196 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GraduationCap, Mail, Lock, User, Phone, School, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import Button from '../components/Button';
 import Input from '../components/Input';
+import Button from '../components/Button';
 
 const Register: React.FC = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [role, setRole] = useState<'student' | 'company' | 'college'>('student');
   const [form, setForm] = useState({
-    name: '', email: '', password: '', confirmPassword: '',
-    college: '', department: '', year: '', phone: '',
+    name: '',
+    email: '',
+    phone: '',
+    college: '',
+    department: 'Information Technology',
+    year: '3rd Year',
+    password: '',
   });
-  const [error, setError] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
     setLoading(true);
-    const ok = await register(form);
+    await register({
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      college: form.college,
+      department: form.department,
+      year: form.year,
+      password: form.password,
+      role: role as any,
+    });
     setLoading(false);
-    if (ok) navigate('/dashboard');
+    navigate('/dashboard');
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      {/* Background blobs */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
-      </div>
-
-      <div className="relative w-full max-w-2xl">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50/70 via-white to-slate-50 flex items-center justify-center p-4 py-12">
+      <div className="w-full max-w-lg space-y-6">
+        
         {/* Header */}
-        <div className="mb-8 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600">
-              <span className="text-xl">🚀</span>
+        <div className="text-center">
+          <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B63F6] text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              <GraduationCap className="h-6 w-6" />
             </div>
-            <span className="text-xl font-bold text-white">IH<span className="text-violet-400">Hub</span></span>
+            <span className="text-2xl font-black text-slate-900 tracking-tight">SIHH</span>
           </Link>
-          <h1 className="text-3xl font-bold text-white">Create your account</h1>
-          <p className="mt-2 text-slate-400">Join thousands of students finding internships & hackathons</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">Create Your Account</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Join SIHH to explore internships, hackathons, and corporate mentorships.
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit}
-          className="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl">
-          {error && (
-            <div className="mb-4 rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400">
-              {error}
-            </div>
-          )}
+        {/* Role Segmented Tabs */}
+        <div className="bg-white p-1 rounded-2xl border border-slate-200/90 shadow-2xs flex">
+          {[
+            { id: 'student', label: 'Student' },
+            { id: 'company', label: 'Company' },
+            { id: 'college', label: 'College' },
+          ].map(r => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setRole(r.id as any)}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                role === r.id
+                  ? 'bg-[#0B63F6] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Input id="reg-name" label="Full Name" name="name" placeholder="e.g. Priya Sharma"
-              value={form.name} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>}
+        {/* Register Form Box */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-xl shadow-blue-500/5 text-left">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label={role === 'company' ? 'Company Name' : role === 'college' ? 'Institution Name' : 'Full Name'}
+              name="name"
+              required
+              value={form.name}
+              onChange={handleChange}
+              placeholder="e.g. Nancy James"
+              icon={<User className="w-4 h-4" />}
             />
-            <Input id="reg-phone" label="Phone Number" name="phone" placeholder="9876543210"
-              value={form.phone} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>}
-            />
-            <div className="sm:col-span-2">
-              <Input id="reg-email" label="Email Address" name="email" type="email" placeholder="you@example.com"
-                value={form.email} onChange={handleChange} required
-                icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" /></svg>}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Email Address"
+                name="email"
+                type="email"
+                required
+                value={form.email}
+                onChange={handleChange}
+                placeholder="you@domain.com"
+                icon={<Mail className="w-4 h-4" />}
+              />
+              <Input
+                label="Phone Number"
+                name="phone"
+                type="tel"
+                required
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="+91 98765 43210"
+                icon={<Phone className="w-4 h-4" />}
               />
             </div>
-            <Input id="reg-college" label="College Name" name="college" placeholder="Anna University"
-              value={form.college} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z" /><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} stroke="currentColor" fill="none" /></svg>}
-            />
-            <Input id="reg-department" label="Department" name="department" placeholder="Computer Science"
-              value={form.department} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
-            />
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="reg-year" className="text-sm font-medium text-slate-300">Year of Study</label>
-              <select id="reg-year" name="year" value={form.year} onChange={handleChange} required
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200">
-                <option value="">Select Year</option>
-                <option>1st Year</option>
-                <option>2nd Year</option>
-                <option>3rd Year</option>
-                <option>4th Year</option>
-              </select>
-            </div>
-            <Input id="reg-password" label="Password" name="password" type="password" placeholder="Min 6 characters"
-              value={form.password} onChange={handleChange} required minLength={6}
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>}
-            />
-            <Input id="reg-confirm-password" label="Confirm Password" name="confirmPassword" type="password" placeholder="Re-enter password"
-              value={form.confirmPassword} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>}
-            />
-          </div>
 
-          <Button type="submit" fullWidth size="lg" loading={loading} className="mt-8">
-            Create Account
-          </Button>
+            {role === 'student' && (
+              <>
+                <Input
+                  label="College / Institution"
+                  name="college"
+                  required
+                  value={form.college}
+                  onChange={handleChange}
+                  placeholder="e.g. Jeppiaar Institute of Technology"
+                  icon={<School className="w-4 h-4" />}
+                />
 
-          <p className="mt-6 text-center text-sm text-slate-400">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-violet-400 hover:text-violet-300 transition-colors">
-              Sign in
-            </Link>
-          </p>
-        </form>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Department</label>
+                    <select
+                      name="department"
+                      value={form.department}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0B63F6]"
+                    >
+                      <option value="Information Technology">Information Technology</option>
+                      <option value="Computer Science Engineering">Computer Science</option>
+                      <option value="Electronics & Communication">ECE</option>
+                      <option value="Artificial Intelligence">AI &amp; Data Science</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Year of Study</label>
+                    <select
+                      name="year"
+                      value={form.year}
+                      onChange={handleChange}
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0B63F6]"
+                    >
+                      <option value="1st Year">1st Year</option>
+                      <option value="2nd Year">2nd Year</option>
+                      <option value="3rd Year">3rd Year</option>
+                      <option value="4th Year">4th Year (Final)</option>
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <Input
+              label="Password"
+              name="password"
+              type="password"
+              required
+              value={form.password}
+              onChange={handleChange}
+              placeholder="••••••••"
+              icon={<Lock className="w-4 h-4" />}
+            />
+
+            <Button
+              type="submit"
+              fullWidth
+              loading={loading}
+              className="mt-4"
+            >
+              Complete Registration <ArrowRight className="w-4 h-4" />
+            </Button>
+          </form>
+        </div>
+
+        <p className="text-center text-xs text-slate-500">
+          Already have an account?{' '}
+          <Link to="/login" className="font-bold text-[#0B63F6] hover:underline">
+            Sign In
+          </Link>
+        </p>
+
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'light';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   loading?: boolean;
@@ -9,17 +9,18 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary: 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-lg shadow-violet-500/25',
-  secondary: 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/25',
-  danger: 'bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white shadow-lg shadow-red-500/25',
-  outline: 'border-2 border-violet-500 text-violet-400 hover:bg-violet-500 hover:text-white',
-  ghost: 'text-slate-400 hover:text-white hover:bg-white/10',
+  primary: 'bg-[#0B63F6] hover:bg-[#0052D9] text-white shadow-sm hover:shadow-md shadow-blue-500/20 active:bg-blue-800',
+  secondary: 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm',
+  light: 'bg-blue-50 hover:bg-blue-100 text-[#0B63F6] border border-blue-200/60 font-semibold',
+  danger: 'bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-500/20',
+  outline: 'border border-[#0B63F6] text-[#0B63F6] hover:bg-blue-50 font-semibold',
+  ghost: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100',
 };
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-5 py-2.5 text-sm',
-  lg: 'px-7 py-3 text-base',
+  sm: 'px-3 py-1.5 text-xs rounded-lg',
+  md: 'px-4 py-2.5 text-sm rounded-xl',
+  lg: 'px-6 py-3 text-base rounded-xl font-semibold',
 };
 
 const Button: React.FC<ButtonProps> = ({
@@ -35,12 +36,12 @@ const Button: React.FC<ButtonProps> = ({
   return (
     <button
       className={`
-        inline-flex items-center justify-center gap-2 rounded-xl font-semibold
-        transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-slate-900
+        inline-flex items-center justify-center gap-2 font-medium cursor-pointer
+        transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0B63F6] focus:ring-offset-2
         ${variants[variant]}
         ${sizes[size]}
         ${fullWidth ? 'w-full' : ''}
-        ${disabled || loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${disabled || loading ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}
         ${className}
       `}
       disabled={disabled || loading}

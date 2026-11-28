@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GraduationCap, Mail, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import Button from '../components/Button';
 import Input from '../components/Input';
+import Button from '../components/Button';
 
 const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: 'nancy.26052007@gmail.com', password: 'password123' });
   const [error, setError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -25,74 +26,89 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      {/* Background blobs */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-purple-500/10 blur-3xl" />
-      </div>
-
-      <div className="relative w-full max-w-md">
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 shadow-lg shadow-violet-500/40">
-              <span className="text-2xl">🚀</span>
+    <div className="min-h-screen bg-gradient-to-b from-blue-50/70 via-white to-slate-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-6">
+        
+        {/* Logo & Headline */}
+        <div className="text-center">
+          <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B63F6] text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              <GraduationCap className="h-6 w-6" />
             </div>
+            <span className="text-2xl font-black text-slate-900 tracking-tight">SIHH</span>
           </Link>
-          <h1 className="text-3xl font-bold text-white">Welcome back!</h1>
-          <p className="mt-2 text-slate-400">Sign in to access your opportunities</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">Welcome Back</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Sign in to access your applications, hackathons &amp; career updates
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit}
-          className="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl">
+        {/* Login Form Box */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-xl shadow-blue-500/5 text-left">
           {error && (
-            <div className="mb-5 rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400">
+            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-semibold">
               {error}
             </div>
           )}
 
-          <div className="flex flex-col gap-5">
-            <Input id="login-email" label="Email Address" name="email" type="email"
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Email Address"
+              name="email"
+              type="email"
+              required
+              value={form.email}
+              onChange={handleChange}
               placeholder="you@example.com"
-              value={form.email} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" /></svg>}
+              icon={<Mail className="w-4 h-4" />}
             />
-            <Input id="login-password" label="Password" name="password" type="password"
-              placeholder="Enter your password"
-              value={form.password} onChange={handleChange} required
-              icon={<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>}
+
+            <Input
+              label="Password"
+              name="password"
+              type="password"
+              required
+              value={form.password}
+              onChange={handleChange}
+              placeholder="••••••••"
+              icon={<Lock className="w-4 h-4" />}
             />
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
+                <input type="checkbox" defaultChecked className="rounded-xs text-[#0B63F6] h-4 w-4" />
+                <span>Remember me</span>
+              </label>
+              <a href="#" className="font-semibold text-[#0B63F6] hover:underline">
+                Forgot password?
+              </a>
+            </div>
+
+            <Button
+              type="submit"
+              fullWidth
+              loading={loading}
+              className="mt-2"
+            >
+              Sign In <ArrowRight className="w-4 h-4" />
+            </Button>
+          </form>
+
+          {/* Quick Demo Credentials */}
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+            <p className="text-xs text-slate-400">
+              Demo account pre-filled for Nancy James (Student).
+            </p>
           </div>
+        </div>
 
-          <div className="mt-2 flex justify-end">
-            <a href="#" className="text-sm text-violet-400 hover:text-violet-300 transition-colors">
-              Forgot password?
-            </a>
-          </div>
+        <p className="text-center text-xs text-slate-500">
+          Don't have an account yet?{' '}
+          <Link to="/register" className="font-bold text-[#0B63F6] hover:underline">
+            Register now
+          </Link>
+        </p>
 
-          <Button type="submit" fullWidth size="lg" loading={loading} className="mt-6">
-            Sign In
-          </Button>
-
-          {/* Quick demo login */}
-          <div className="mt-4 rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
-            <p className="text-xs text-slate-400 text-center mb-2">🎯 Demo — click to auto-fill</p>
-            <button type="button"
-              onClick={() => { setForm({ email: 'student@example.com', password: 'demo123' }); }}
-              className="w-full text-xs text-violet-400 hover:text-violet-300 transition-colors text-center">
-              Use demo credentials
-            </button>
-          </div>
-
-          <p className="mt-6 text-center text-sm text-slate-400">
-            New here?{' '}
-            <Link to="/register" className="font-semibold text-violet-400 hover:text-violet-300 transition-colors">
-              Create an account
-            </Link>
-          </p>
-        </form>
       </div>
     </div>
   );
